@@ -1,0 +1,10 @@
+# Local tooling and state
+.claude/
+.wrangler/
+node_modules/
+.dev.vars
+
+# Files Google Drive / Windows / macOS add
+desktop.ini
+Thumbs.db
+.DS_Store

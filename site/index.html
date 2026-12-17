@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#161012);--ink:light-dark(#1d1416,#f4eeee);--soft:light-dark(#6d5f62,#b9aaad);
+--panel:light-dark(#f6f1ef,#221a1c);--line:light-dark(#e6dcda,#3a2e31);--bar:light-dark(#5b1830,#c2546f);
+--wine:#5b1830;--wine2:#7a2440;--gold:#ffb627;--goldink:#3a2500}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0;font-weight:700}
+img{max-width:100%}
+button,input,select,textarea{font:inherit;font-size:16px}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* buttons */
+.btn{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--wine);color:#fff;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .15s}
+.btn:hover{background:var(--wine2)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.gold{background:var(--gold);color:var(--goldink)}.btn.gold:hover{background:#ffc552}
+.btn.line{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}.btn.line:hover{background:rgba(127,127,127,.12)}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* hero */
+.hero{background:var(--wine);color:#fff4f2;padding-top:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:clamp(20px,3vw,44px)}
+.brand{font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px}
+.now{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.kick{color:var(--gold);font-weight:700;font-size:15px;margin-bottom:10px}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.pill{display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:999px;background:var(--gold);color:var(--goldink);font-weight:700;font-size:14px}
+.btn svg{width:18px;height:18px;flex:none}
+.gen{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.gen span{padding:4px 12px;border-radius:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);font-size:14px;font-weight:500}
+.folk{display:flex;flex-wrap:wrap;gap:14px 34px;padding-top:18px;border-top:1px solid rgba(255,255,255,.16)}
+.folk>div{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.25}
+.folk small{display:block;font-size:13px;opacity:.75}
+.folk b{font-weight:700}
+.now h1{font-size:clamp(34px,5vw,52px);margin-bottom:10px}
+.now .by{font-size:19px;opacity:.9;margin-bottom:16px}
+.now p{max-width:62ch;margin:0 0 16px;font-size:17px;opacity:.92}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;font-size:15px;margin-bottom:22px}
+.meta .who{display:flex;align-items:center;gap:8px;font-weight:600}
+.queue{margin-top:24px;padding-top:20px;border-top:1px solid rgba(255,255,255,.18);display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;font-size:15px}
+.queue b{color:var(--gold)}
+.queue .who{display:flex;align-items:center;gap:8px}
+.note{font-size:14px;opacity:.8;margin-top:10px}
+
+/* avatar */
+.av{--c:#888;flex:none;line-height:1;text-align:center;padding:0;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;display:inline-grid;place-items:center;font-weight:700;font-size:13px;border:2px solid var(--bg)}
+.hero .av{border-color:var(--wine)}
+.av.lg{width:44px;height:44px;font-size:16px}
+
+/* 3D book */
+.b3w{position:relative;perspective:1100px;container-type:inline-size}
+.b3{--d:calc(var(--r) * 100cqw);position:relative;transform-style:preserve-3d;transform:translateZ(var(--lz,0px)) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)) scale(var(--s,1));transition:transform .55s cubic-bezier(.2,.75,.25,1)}
+.b3 .f{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:2px 5px 5px 2px;transform:translateZ(calc(var(--d) / 2))}
+.b3 .gl{position:absolute;inset:0;border-radius:2px 5px 5px 2px;pointer-events:none;transform:translateZ(calc(var(--d) / 2 + .5px));background:linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(255,255,255,.16) 2.5%,rgba(0,0,0,.06) 5%,transparent 9%),linear-gradient(115deg,transparent 40%,rgba(255,255,255,0) 50%,transparent 60%);transition:background-position .6s}
+.b3 .bk{position:absolute;inset:0;background:var(--edge);border-radius:5px 2px 2px 5px;transform:translateZ(calc(var(--d) / -2))}
+.b3 .pg{position:absolute;top:4px;bottom:4px;width:var(--d);left:calc(100% - var(--d) / 2 - 3px);transform:rotateY(90deg);
+ background:linear-gradient(90deg,var(--edge) 0 3px,transparent 3px calc(100% - 3px),var(--edge) calc(100% - 3px)),linear-gradient(0deg,rgba(0,0,0,.12),transparent 8%,transparent 92%,rgba(0,0,0,.12)),repeating-linear-gradient(90deg,#fbf7ec 0 1.5px,#cfc6b2 1.5px 2.5px)}
+.b3 .bt{position:absolute;left:3px;right:3px;bottom:0;height:var(--d);background:linear-gradient(var(--edge) 0 3px,transparent 3px calc(100% - 3px),var(--edge) calc(100% - 3px)),repeating-linear-gradient(0deg,#fbf7ec 0 1.5px,#cfc6b2 1.5px 2.5px);transform-origin:bottom;transform:translateZ(calc(var(--d) / 2)) rotateX(90deg)}
+.b3 .tp{position:absolute;left:3px;right:3px;top:0;height:var(--d);background:linear-gradient(var(--edge) 0 3px,transparent 3px calc(100% - 3px),var(--edge) calc(100% - 3px)),repeating-linear-gradient(0deg,#fbf7ec 0 1.5px,#cfc6b2 1.5px 2.5px);transform-origin:top;transform:translateZ(calc(var(--d) / 2)) rotateX(-90deg)}
+.b3 .sp{position:absolute;top:0;bottom:0;width:var(--d);left:calc(var(--d) / -2);transform:rotateY(-90deg);background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.12) 45%,rgba(0,0,0,.2)),var(--edge);border-radius:3px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.b3 .sp span{writing-mode:vertical-rl;color:#fff;font:700 11px/1 Fraunces,Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:88%;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.b3 .on{position:absolute;transform:translateZ(calc(var(--d) / 2 + 1px))}
+.b3w::after{content:"";position:absolute;left:6%;right:0;bottom:-14px;height:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,5,10,.38),transparent);opacity:.55;transition:transform .5s,opacity .5s;z-index:-1}
+.book:hover .b3,.book:focus-visible .b3{--lz:30px;--ry:20deg;--rx:9deg;--s:1.04}
+.book:hover .b3w::after,.book:focus-visible .b3w::after{transform:translate(-5%,2px) scale(1.08);opacity:.7}
+.book:hover .gl{background-position:0 0,140px 0}
+.dl .b3{--ry:-24deg;--rx:4deg;--lz:0px}
+#now .b3{--lz:20px;--ry:16deg;--rx:8deg;--s:1.03}
+#now .book:hover .b3,#now .book:focus-visible .b3{--ry:-24deg;--rx:4deg;--lz:0px;--s:1}
+
+.hero3d::after{background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent);transform:translateX(12%);opacity:.9}
+.ph{display:grid!important;place-content:center;gap:8px;text-align:center;padding:14px;color:#fff;font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.15;background:linear-gradient(160deg,rgba(255,255,255,.14),transparent 55%),var(--edge)}
+.ph small{font-family:Figtree,system-ui,sans-serif;font-weight:600;font-size:12px;opacity:.85}
+
+/* rotation */
+.rot{background:var(--gold);color:var(--goldink)}
+.rot .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px)}
+.rot h2{font-size:clamp(30px,4vw,42px);margin-bottom:14px}
+.turn{background:#fff8e6;border-radius:12px;padding:18px 20px;display:grid;gap:14px}
+.turn .big{display:flex;gap:14px;align-items:center}
+.turn .big b{font-family:Fraunces,Georgia,serif;font-size:clamp(24px,3vw,30px);line-height:1.1}
+.turn .big div>span{display:block;font-size:15px}
+.turn .av{border-color:#fff8e6}
+.order{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;margin:18px 0 8px}
+.order .m{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:6px 8px;border-radius:10px}
+.order .m.cur{background:#fff8e6;box-shadow:0 0 0 2px var(--wine)}
+.order .m.away{opacity:.45}
+.order .ar{font-size:18px;opacity:.6}
+.order .av{border-color:var(--gold)}
+.rounds{display:grid;gap:10px}
+.rounds h3{font-size:20px;margin-bottom:4px}
+.rd{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center}
+.rd>span{font-weight:700;font-size:14px}
+.rd .cs{display:flex;flex-wrap:wrap;gap:6px}
+.ch{display:inline-flex;align-items:center;gap:6px;background:#fff8e6;border-radius:999px;padding:3px 12px 3px 3px;font-size:14px;font-weight:600}
+.ch .av{width:26px;height:26px;font-size:11px;border:0}
+.ch.pass{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(58,37,0,.35);font-weight:500}
+.ch.ghost{background:transparent;box-shadow:inset 0 0 0 2px var(--wine);color:var(--wine)}
+.rules{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:0;padding:18px 0 0;list-style:none;border-top:1.5px solid rgba(58,37,0,.2)}
+.rules li{font-size:15px}.rules b{display:block;font-size:16px}
+
+/* shelf */
+.shelfhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:26px}
+.shelfhead h2{font-size:clamp(30px,4vw,42px)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filters input,.filters select{min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink)}
+.filters input{width:220px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+.chip[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:34px 24px}
+.book{all:unset;cursor:pointer;display:grid;gap:8px;align-content:start;border-radius:8px}
+.book:focus-visible{outline:3px solid var(--wine2);outline-offset:6px}
+.book{position:relative}.book:hover,.book:focus-visible{z-index:3}
+.num{top:8px;left:8px;background:rgba(20,8,12,.82);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:1px 9px}
+.b3 .on.pk{right:-8px;bottom:-10px}.pk .av{width:36px;height:36px}
+.book h3{font-size:17px;line-height:1.2;margin-top:8px}
+.book .a{font-size:14px;color:var(--soft)}
+.st{justify-self:start;font-size:12px;font-weight:700;border-radius:999px;padding:1px 10px;background:var(--gold);color:var(--goldink)}
+.st.dnf{background:var(--line);color:var(--ink)}
+.empty{padding:40px 0;color:var(--soft)}
+
+/* tally */
+.tally{background:var(--panel)}
+.tally .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(20px,4vw,56px)}
+.tally h2{font-size:clamp(28px,3.6vw,38px);margin-bottom:10px}
+.tally p{color:var(--soft);margin:0;max-width:40ch}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:36px 90px minmax(0,1fr);align-items:center;gap:10px;font-weight:600}
+.bar .tr{height:30px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar .fl{height:100%;background:var(--bar);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;border-radius:6px;min-width:30px}
+.bar .av{border-color:var(--panel)}
+footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+
+/* dialogs */
+dialog{border:0;border-radius:14px;padding:0;max-width:min(840px,calc(100vw - 24px));width:100%;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(25,8,14,.6)}
+.dwrap{position:relative;padding:24px}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--panel);color:var(--ink);font-size:22px;cursor:pointer;z-index:2}
+.dl{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:36px;align-items:start}
+.stage{padding:10px 0}
+.dl .bob{width:74%;margin:0 auto}
+.dl .b3w::after{display:none}
+.dl .b3{animation:sway 14s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotateY(-30deg) rotateX(8deg)}50%{transform:rotateY(22deg) rotateX(11deg)}}
+dialog.fly{overflow:visible}
+dialog[open]{animation:dIn .35s ease-out}@keyframes dIn{from{opacity:0}}dialog[open]::backdrop{animation:dIn .35s ease-out}
+.dl h2{font-size:clamp(26px,4vw,34px);margin:4px 48px 6px 0}
+dialog h2{font-size:clamp(24px,3.4vw,30px);margin:0 48px 14px 0}
+.dl .by{color:var(--soft);margin-bottom:14px}
+.dl p{margin:0 0 16px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tag{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:14px}
+.lbl{font-size:14px;color:var(--soft);font-weight:600;margin:14px 0 6px}
+.people{display:flex;flex-wrap:wrap;gap:8px 14px}
+.people>span{display:flex;align-items:center;gap:6px;font-size:15px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 14px}
+.f label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.f .full{grid-column:1/-1}
+input.in,select.in,textarea.in{width:100%;min-height:44px;padding:9px 11px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea.in{min-height:80px;resize:vertical}
+.msg{font-size:14px;color:var(--soft)}
+.mlist{display:grid;gap:8px;margin-bottom:16px}
+.mi{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px}
+.mi .nm{flex:1;font-weight:600}
+.mi .nm small{display:block;font-weight:500;color:var(--soft)}
+.ib{min-width:40px;min-height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600;padding:0 10px}
+.ib:disabled{opacity:.35;cursor:default}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d1416;color:#fff;border-radius:999px;padding:8px 8px 8px 20px;display:flex;gap:14px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:10;max-width:calc(100vw - 24px)}
+.toast[hidden]{display:none}
+.toast button{min-height:36px;border-radius:999px;border:0;background:var(--gold);color:var(--goldink);font-weight:700;padding:0 14px;cursor:pointer}
+
+@media(max-width:760px){
+ .now{grid-template-columns:minmax(0,1fr)}
+ .now .b3w{max-width:210px;margin-left:8px}
+ .rot .wrap,.tally .wrap{grid-template-columns:minmax(0,1fr)}
+ .dl{grid-template-columns:minmax(0,1fr)}.dl .bob{max-width:180px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:30px 18px}
+ .filters input{width:100%}
+}
+@media(max-width:480px){.f{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.b3,.b3w::after,.gl{transition:none!important}.book:hover .b3,.book:focus-visible .b3{--lz:0px;--ry:0deg;--rx:0deg;--s:1}#now .b3,#now .book:hover .b3{--lz:20px;--ry:16deg;--rx:8deg;--s:1.03}dialog[open],dialog[open]::backdrop,.dl .b3{animation:none}.dl .b3{transform:rotateY(-24deg) rotateX(8deg)}}
+</style>
+</head>
+<body>
+
+<header class="hero band">
+ <div class="wrap">
+  <div class="top">
+   <div class="brand"><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><rect x="1" y="3" width="6" height="22" rx="1" fill="#ffb627"/><rect x="9" y="1" width="6" height="24" rx="1" fill="#fff4f2"/><rect x="17" y="5" width="5" height="20" rx="1" fill="#e27a8f" transform="rotate(-12 19 25)"/></svg>Book Club</div>
+   <button class="btn gold sm" id="chooseTop" type="button">Choose next book</button>
+  </div>
+  <div class="now" id="now"><div style="min-height:320px"></div></div>
+ </div>
+</header>
+
+<main class="band" id="shelf">
+ <div class="wrap">
+  <div class="shelfhead">
+   <h2>The shelf</h2>
+   <div class="filters">
+    <input id="q" type="search" placeholder="Search title, author, genre" aria-label="Search books">
+    <select id="who" aria-label="Picked by"><option value="">Everyone's picks</option></select>
+    <div class="chips" role="group" aria-label="Kind">
+     <button class="chip" type="button" data-k="" aria-pressed="true">All</button>
+     <button class="chip" type="button" data-k="Fiction" aria-pressed="false">Fiction</button>
+     <button class="chip" type="button" data-k="Non-fiction" aria-pressed="false">Non-fiction</button>
+    </div>
+   </div>
+  </div>
+  <div class="grid" id="list"></div>
+  <div class="empty" id="none" hidden>No books match. Try clearing the filters.</div>
+ </div>
+</main>
+
+<section class="tally band" id="tally">
+ <div class="wrap">
+  <div><h2>Who picked what</h2><p id="tallyText"></p></div>
+  <div class="bars" id="bars"></div>
+ </div>
+</section>
+
+<section class="rot band" id="rotation">
+ <div class="wrap">
+  <div>
+   <h2>Picking order</h2>
+   <div class="turn" id="turn"></div>
+   <div class="order" id="order" aria-label="Rotation order"></div>
+   <button class="btn line sm" id="editRot" type="button">Edit the rotation</button>
+  </div>
+  <div class="rounds"><h3>Rounds so far</h3><div id="rounds" class="rounds"></div></div>
+  <ul class="rules">
+   <li><b>One pick per round</b>Everyone in the order picks once, then it starts over.</li>
+   <li><b>New members</b>Join at the end and get their first pick after finishing one book with us.</li>
+   <li><b>Passing</b>Skip your turn and it goes to the next person. No make-up pick; you keep your spot.</li>
+   <li><b>Taking a break</b>Mark yourself away. You keep your spot and get skipped until you're back.</li>
+   <li><b>Leaving and coming back</b>Leaving takes you out. Coming back puts you at the end, and you can pick straight away.</li>
+  </ul>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">Covers from Open Library. Who-read-it lists come from the club's old spreadsheet and stop after book 17. Page counts are for common editions.</div></footer>
+
+<dialog id="dlgBook" aria-labelledby="dTitle"><div class="dwrap"><button class="x" data-close type="button" aria-label="Close">×</button><div class="dl" id="dBody"></div></div></dialog>
+
+<dialog id="dlgChoose" aria-labelledby="cTitle"><div class="dwrap"><button class="x" data-close type="button" aria-label="Close">×</button>
+ <h2 id="cTitle">Choose the next book</h2>
+ <form class="f" id="cForm" autocomplete="off">
+  <label class="full">Book title<input class="in" id="cBookTitle" required maxlength="140"></label>
+  <label class="full">Author<input class="in" id="cAuthor" maxlength="120"></label>
+  <label>Picked by<select class="in" id="cPicker"></select></label>
+  <label>Status<select class="in" id="cStatus"><option value="next">Up next</option><option value="reading">Reading now</option></select></label>
+  <label>Pages<input class="in" id="cPages" type="number" min="1" max="5000" inputmode="numeric" placeholder="About 300"></label>
+  <label>Year published<input class="in" id="cYear" type="number" min="1" max="2100" inputmode="numeric"></label>
+  <label class="full">Fiction or non-fiction<select class="in" id="cKind"><option>Non-fiction</option><option>Fiction</option></select></label>
+  <label class="full">What it's about<textarea class="in" id="cBlurb" maxlength="600" placeholder="A line or two for the shelf"></textarea></label>
+  <div class="full row"><button class="btn" id="cSave" type="submit">Save</button><button class="btn line" id="cDelete" type="button" hidden>Remove this book</button><span class="msg" id="cMsg" role="status"></span></div>
+ </form>
+</div></dialog>
+
+<dialog id="dlgRot" aria-labelledby="rTitle"><div class="dwrap"><button class="x" data-close type="button" aria-label="Close">×</button>
+ <h2 id="rTitle">Edit the rotation</h2>
+ <div class="mlist" id="mlist"></div>
+ <form class="row" id="addForm" autocomplete="off"><input class="in" id="addName" placeholder="Name" maxlength="40" style="flex:1;min-width:140px"><label class="row" style="font-size:14px;font-weight:600"><input type="checkbox" id="addNew" checked style="width:20px;height:20px"> Brand-new member</label><button class="btn sm" type="submit">Add to the end</button></form>
+ <div class="lbl" id="pastLbl">Past members</div><div class="row" id="past"></div>
+ <p class="msg" id="rMsg" role="status"></p>
+</div></dialog>
+
+<div class="toast" id="toast" hidden role="status"><span id="tMsg"></span><button id="tUndo" type="button">Undo</button></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS = {Turab:'#1f6f8b',Matt:'#c8371e',Rebecca:'#8a4fb0',Walter:'#2f7d4f',Jeremy:'#b86e00',Sebastian:'#3b5bc4',Randy:'#a0466b',Dani:'#00897b',Nick:'#5d6b2f',Kate:'#d1495b'};
+const EXTRA = ['#6a4c93','#1982c4','#8c564b','#d45087','#2a9d8f','#e76f51','#457b9d','#9c6644'];
+const color = n => COLORS[n] || EXTRA[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % EXTRA.length];
+const ini = n => String(n).trim().split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
+const av = (n, cls = '') => `<span class="av ${cls}" style="--c:${color(n)}" title="${esc(n)}">${esc(ini(n))}</span>`;
+const STATUS = {next:'Up next', reading:'Reading now', read:'Finished', dnf:'Set aside'};
+const ROT_START = 13;
+const DEFAULT_ROT = {order:[{name:'Matt'},{name:'Turab'},{name:'Walter'},{name:'Kate', joined:23}], passes:[]};
+
+let base = [], rot = DEFAULT_ROT, books = [], kind = '', live = false;
+
+/* ---------- data ---------- */
+function merge() {
+  books = base.filter(b => b.title).map(b => ({...b, status: b.status || 'read', custom: !/^covers\//.test(b.cover || '')})).sort((a, b) => a.n - b.n);
+}
+const coverOK = c => typeof c === 'string' && (/^covers\/\d+\.jpg$/.test(c) || /^https:\/\/covers\.openlibrary\.org\//.test(c));
+const reading = () => books.filter(b => b.status === 'reading').pop();
+const upNext = () => books.filter(b => b.status === 'next').pop();
+const latest = () => books[books.length - 1];
+const thick = p => Math.min(.3, .035 + (+p || 300) * .00027).toFixed(3);
+
+function nextPicker() {
+  const order = (rot.order || []).filter(m => m.name && !m.away);
+  if (!order.length || !books.length) return null;
+  const last = latest(), lastN = last.n;
+  let idx = -1;
+  for (let i = books.length - 1; i >= 0 && idx < 0; i--) idx = order.findIndex(m => m.name === books[i].picker);
+  const finished = Math.max(0, ...books.filter(b => b.status === 'read' || b.status === 'dnf').map(b => b.n));
+  for (let i = 1; i <= order.length; i++) {
+    const m = order[(idx + i) % order.length];
+    if ((rot.passes || []).some(p => p.name === m.name && p.at === lastN)) continue;
+    if (m.joined != null && finished < m.joined) continue;
+    return m.name;
+  }
+  return order[(idx + 1) % order.length].name;
+}
+
+/* ---------- rendering ---------- */
+function book3d(b, extra = '') {
+  const face = !coverOK(b.cover)
+    ? `<div class="f ph"><span>${esc(b.title)}</span><small>${esc(b.author || '')}</small></div>`
+    : `<img class="f" src="${esc(b.cover)}" alt="Cover of ${esc(b.title)}" loading="lazy">`;
+  return `<div class="b3w ${extra}"><div class="b3" style="--r:${thick(b.pages)};--edge:${esc(b.edge || color(b.picker))}">
+    <div class="bk"></div><div class="sp"><span>${esc(b.title)}</span></div><div class="pg"></div><div class="tp"></div><div class="bt"></div>${face}<div class="gl"></div>
+    ${extra ? '' : `<span class="on num">#${b.n}</span><span class="on pk">${av(b.picker)}</span>`}</div></div>`;
+}
+
+const ICON = {
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="m8.5 9.5 2.5 2.5 4.5-4.5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M12 6.5v6M9 9.5h6"/></svg>',
+  open: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2Z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7Z"/></svg>'
+};
+function renderNow() {
+  const r = reading(), nx = upNext(), np = nextPicker(), last = latest();
+  const b = r || nx || [...books].reverse().find(x => x.status === 'read') || last;
+  const mode = r ? 'reading' : nx ? 'next' : 'between';
+  const pill = mode === 'reading' ? 'Reading now' : mode === 'next' ? 'Up next' : 'Last finished';
+  const dis = live ? '' : ' disabled title="Can’t reach the server right now"';
+  const action = mode === 'reading'
+    ? `<button class="btn line sm" data-act="finish" data-n="${b.n}"${dis}>${ICON.check}Mark finished</button>`
+    : mode === 'next'
+    ? `<button class="btn line sm" data-act="start" data-n="${b.n}"${dis}>${ICON.open}Start reading</button>`
+    : `<button class="btn line sm" data-act="choose"${dis}>${ICON.plus}Choose next book</button>`;
+  const person = (label, name, extra = '') => `<div>${av(name)}<span><small>${label}</small><b>${esc(name)}</b>${extra}</span></div>`;
+  let folk = mode !== 'between' ? person('Picked by', b.picker) : '';
+  if (mode === 'reading' && nx) folk += person('Up next', nx.picker, ` · ${esc(nx.title)}`);
+  else if (np) folk += person('Next to pick', np);
+  const gen = (b.genres || []).slice(1);
+  $('now').innerHTML = `
+    <button class="book hero3d-btn" data-act="open" data-n="${b.n}" aria-label="Open ${esc(b.title)}" style="all:unset;cursor:pointer;display:block">${book3d({...b, hasCover: !b.custom}, 'hero3d')}</button>
+    <div>
+      <div class="status"><span class="pill">${pill}</span>${action}</div>
+      <h1>${esc(b.title)}</h1>
+      <div class="by">${esc(b.author || '')}${b.year ? `, ${b.year}` : ''}${b.pages ? ` · ${b.pages} pages` : ''}</div>
+      ${b.blurb ? `<p>${esc(b.blurb)}</p>` : ''}
+      ${gen.length ? `<div class="gen">${gen.map(g => `<span>${esc(g)}</span>`).join('')}</div>` : ''}
+      ${folk ? `<div class="folk">${folk}</div>` : ''}
+    </div>`;
+  $('chooseTop').innerHTML = ICON.plus + (nx ? 'Edit next book' : 'Choose next book');
+}
+
+function card(b) {
+  return `<button class="book" type="button" data-n="${b.n}">${book3d({...b, hasCover: !b.custom})}
+    <h3>${esc(b.title)}</h3><div class="a">${esc(b.author || '')}</div>${b.status !== 'read' ? `<span class="st ${b.status}">${esc(STATUS[b.status] || b.status)}</span>` : ''}</button>`;
+}
+
+function renderShelf() {
+  const q = $('q').value.trim().toLowerCase(), who = $('who').value;
+  const shown = books
+    .filter(b => !who || b.picker === who)
+    .filter(b => !kind || b.genres?.[0] === kind)
+    .filter(b => !q || [b.title, b.author, ...(b.genres || []), b.picker].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => b.n - a.n);
+  $('list').innerHTML = shown.map(card).join('');
+  $('none').hidden = shown.length > 0;
+  const pickers = [...new Set(books.map(b => b.picker))].sort(), cur = $('who').value;
+  $('who').innerHTML = `<option value="">Everyone's picks</option>` + pickers.map(n => `<option${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
+}
+
+function renderRotation() {
+  const np = nextPicker(), nx = upNext();
+  $('turn').innerHTML = np ? `<div class="big">${av(np, 'lg')}<div><b>${esc(np)} picks ${nx ? 'after that' : 'next'}</b></div></div>
+    <div class="row"><button class="btn sm" data-act="choose"${live ? '' : ' disabled'}>${ICON.plus}${nx ? 'Edit next book' : 'Choose next book'}</button></div>`
+    : '<div class="big"><b>No one in the rotation yet</b></div>';
+  const order = rot.order || [];
+  $('order').innerHTML = order.map((m, i) => `${i ? '<span class="ar" aria-hidden="true">→</span>' : ''}<span class="m${m.name === np ? ' cur' : ''}${m.away ? ' away' : ''}">${av(m.name)}${esc(m.name)}${m.away ? ' (away)' : ''}</span>`).join('') + (order.length ? '<span class="ar" aria-hidden="true">↺</span>' : '');
+  // rounds
+  const picks = books.filter(b => b.n >= ROT_START);
+  const rounds = []; let cur = null;
+  for (const b of picks) {
+    if (!cur || cur.some(x => x.name === b.picker)) rounds.push(cur = []);
+    cur.push({name: b.picker, b});
+    for (const p of (rot.passes || []).filter(p => p.at === b.n)) cur.push({name: p.name, pass: true});
+  }
+  if (np && !nx) { if (!cur || cur.some(x => x.name === np && !x.pass)) rounds.push(cur = []); cur.push({name: np, ghost: true}); }
+  $('rounds').innerHTML = rounds.map((r, i) => `<div class="rd"><span>Round ${i + 1}</span><div class="cs">${r.map(x =>
+    x.pass ? `<span class="ch pass">${av(x.name)} ${esc(x.name)} passed</span>`
+    : x.ghost ? `<span class="ch ghost">${av(x.name)} ${esc(x.name)}'s turn</span>`
+    : `<span class="ch" title="${esc(x.b.title)}">${av(x.name)} #${x.b.n} ${esc(short(x.b.title))}</span>`).join('')}</div></div>`).join('');
+}
+const short = t => t.length > 22 ? t.slice(0, 20).trimEnd() + '…' : t;
+
+function renderTally() {
+  const c = {};
+  books.forEach(b => c[b.picker] = (c[b.picker] || 0) + 1);
+  const rows = Object.entries(c).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  if (!rows.length) return;
+  const max = rows[0][1];
+  $('bars').innerHTML = rows.map(([n, k]) => `<div class="bar">${av(n)}<span>${esc(n)}</span><div class="tr"><div class="fl" style="width:${k / max * 100}%">${k}</div></div></div>`).join('');
+  $('tallyText').textContent = `${rows[0][0]} has chosen the most books, ${rows[0][1]} of ${books.length}. Use the shelf's "Everyone's picks" menu to see one person's choices.`;
+}
+
+function renderAll() { merge(); renderNow(); renderRotation(); renderShelf(); renderTally(); if ($('dlgBook').open) openBook(openN); }
+
+/* ---------- book dialog ---------- */
+let openN = null;
+function openBook(n, src) {
+  const b = books.find(x => x.n === n); if (!b) return;
+  openN = n;
+  $('dBody').innerHTML = `<div class="stage"><div class="bob">${book3d({...b, hasCover: !b.custom}, 'hero3d')}</div></div><div>
+    <div class="kick" style="color:var(--wine2)">Book ${b.n}</div>
+    <h2 id="dTitle">${esc(b.title)}</h2>
+    <div class="by">${esc(b.author || '')}${b.year ? `, ${b.year}` : ''}${b.pages ? ` · ${b.pages} pages` : ''}</div>
+    ${b.genres?.length ? `<div class="tags">${b.genres.map(g => `<span class="tag">${esc(g)}</span>`).join('')}</div>` : ''}
+    ${b.blurb ? `<p>${esc(b.blurb)}</p>` : ''}
+    <label class="lbl" for="dStatus" style="display:block">Status</label>
+    <div class="row"><select class="in" id="dStatus" style="width:auto"${live ? '' : ' disabled'}>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === b.status ? ' selected' : ''}>${v}</option>`).join('')}</select>
+    ${b.custom ? `<button class="btn line sm" data-act="edit" data-n="${b.n}"${live ? '' : ' disabled'}>Edit details</button>` : ''}</div>
+    <div class="lbl">Picked by</div><div class="people"><span>${av(b.picker)} ${esc(b.picker)}</span></div>
+    <div class="lbl">Who read it</div>
+    ${b.people?.length ? `<div class="people">${b.people.map(p => `<span>${av(p)} ${esc(p)}</span>`).join('')}</div>` : '<div style="color:var(--soft)">Not recorded</div>'}
+  </div>`;
+  $('dStatus').addEventListener('change', e => setStatus(b.n, e.target.value));
+  if (!$('dlgBook').open) { $('dlgBook').showModal(); fly(src); }
+}
+function fly(src) {
+  const from = src?.querySelector('.b3w')?.getBoundingClientRect(), w = $('dBody').querySelector('.b3w');
+  if (!from || !w || still.matches || !w.animate) return;
+  const to = w.getBoundingClientRect(), d = $('dlgBook');
+  const dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.top + from.height / 2 - (to.top + to.height / 2);
+  d.classList.add('fly');
+  const a = w.animate([{transform: `translate(${dx}px,${dy}px) scale(${from.width / to.width})`, zIndex: 5}, {transform: 'none', zIndex: 5}], {duration: 600, easing: 'cubic-bezier(.2,.75,.25,1)'});
+  a.onfinish = a.oncancel = () => d.classList.remove('fly');
+}
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- writes ---------- */
+let undoFn = null, tTimer = 0;
+function toast(msg, undo) {
+  $('tMsg').textContent = msg; undoFn = undo; $('tUndo').hidden = !undo; $('toast').hidden = false;
+  clearTimeout(tTimer); tTimer = setTimeout(() => $('toast').hidden = true, 7000);
+}
+async function call(method, path, body) {
+  const r = await fetch(path, {method, headers: body ? {'content-type': 'application/json'} : {}, body: body ? JSON.stringify(body) : undefined});
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function putBook(n, data) { data ? await call('PUT', '/api/books/' + n, data) : await call('DELETE', '/api/books/' + n); }
+const current = n => { const b = base.find(x => x.n === n); return b ? JSON.parse(JSON.stringify(b)) : null; };
+async function patchBooks(changes, msg) {
+  if (!live) return;
+  const prev = changes.map(([n]) => [n, current(n)]);
+  try {
+    for (const [n, patch] of changes) await putBook(n, patch === null ? null : {...(current(n) || {}), ...patch});
+    await load();
+    toast(msg, async () => { try { for (const [n, d] of prev) await putBook(n, d); await load(); toast('Undone'); } catch { toast("Couldn't undo that."); } });
+  } catch (e) { toast("Couldn't save that. Try again in a moment."); }
+}
+function setStatus(n, s) {
+  const b = books.find(x => x.n === n);
+  const ch = [[n, {status: s}]];
+  if (s === 'reading') books.filter(x => x.status === 'reading' && x.n !== n).forEach(x => ch.push([x.n, {status: 'read'}]));
+  patchBooks(ch, `“${b.title}” is now ${STATUS[s].toLowerCase()}`);
+}
+async function saveRot(next, msg) {
+  if (!live) return;
+  const prev = JSON.parse(JSON.stringify(rot));
+  try {
+    await call('PUT', '/api/rotation', next); await load();
+    if (msg) toast(msg, async () => { try { await call('PUT', '/api/rotation', prev); await load(); toast('Undone'); } catch { toast("Couldn't undo that."); } });
+  } catch (e) { $('rMsg').textContent = "Couldn't save. Try again in a moment."; }
+}
+
+/* ---------- choose dialog ---------- */
+let editN = null;
+function openChoose(n) {
+  const nx = n != null ? books.find(x => x.n === n) : upNext();
+  editN = nx ? nx.n : null;
+  const names = [...new Set([...(rot.order || []).map(m => m.name), ...books.map(b => b.picker)])].sort();
+  const pick = nx ? nx.picker : nextPicker();
+  $('cPicker').innerHTML = names.map(p => `<option${p === pick ? ' selected' : ''}>${esc(p)}</option>`).join('');
+  $('cTitle').textContent = nx ? 'Edit the next book' : 'Choose the next book';
+  $('cBookTitle').value = nx?.title || ''; $('cAuthor').value = nx?.author || '';
+  $('cStatus').value = nx?.status === 'reading' ? 'reading' : 'next';
+  $('cPages').value = nx?.pages || ''; $('cYear').value = nx?.year || '';
+  $('cKind').value = nx?.genres?.[0] === 'Fiction' ? 'Fiction' : 'Non-fiction';
+  $('cBlurb').value = nx?.blurb || '';
+  $('cDelete').hidden = !(nx && nx.custom); $('cDelete').dataset.armed = '';
+  $('cDelete').textContent = 'Remove this book'; $('cMsg').textContent = '';
+  $('dlgChoose').showModal();
+}
+$('cForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!live) { $('cMsg').textContent = "Can't reach the server right now."; return; }
+  const n = editN ?? Math.max(0, ...books.map(b => b.n)) + 1;
+  const old = books.find(b => b.n === n);
+  const d = {title: $('cBookTitle').value.trim(), author: $('cAuthor').value.trim(), picker: $('cPicker').value, status: $('cStatus').value,
+    pages: +$('cPages').value || null, year: +$('cYear').value || null, blurb: $('cBlurb').value.trim(),
+    genres: [$('cKind').value, ...((old?.genres || []).slice(1))]};
+  if (!d.title) return;
+  const ch = [[n, d]];
+  if (d.status === 'reading') books.filter(x => x.status === 'reading' && x.n !== n).forEach(x => ch.push([x.n, {status: 'read'}]));
+  $('cSave').disabled = true;
+  await patchBooks(ch, editN ? `Saved changes to “${d.title}”` : `“${d.title}” is ${d.status === 'reading' ? 'now being read' : 'up next'}`);
+  $('cSave').disabled = false; $('dlgChoose').close(); $('cForm').reset();
+});
+$('cDelete').addEventListener('click', async () => {
+  const btn = $('cDelete');
+  if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Click again to remove'; return; }
+  const b = books.find(x => x.n === editN);
+  await patchBooks([[editN, null]], `Removed “${b?.title || 'book'}”`);
+  $('dlgChoose').close();
+});
+
+/* ---------- rotation dialog ---------- */
+function renderRotDialog() {
+  const order = rot.order || [];
+  const finished = Math.max(0, ...books.filter(b => b.status === 'read' || b.status === 'dnf').map(b => b.n));
+  $('mlist').innerHTML = order.map((m, i) => `<div class="mi">${av(m.name)}<span class="nm">${esc(m.name)}<small>${m.away ? 'Away, skipped until back' : m.joined != null && finished < m.joined ? 'New, picks after finishing a book' : 'In the rotation'}</small></span>
+    <button class="ib" data-r="up" data-i="${i}" aria-label="Move ${esc(m.name)} earlier"${i ? '' : ' disabled'}>↑</button>
+    <button class="ib" data-r="down" data-i="${i}" aria-label="Move ${esc(m.name)} later"${i < order.length - 1 ? '' : ' disabled'}>↓</button>
+    <button class="ib" data-r="away" data-i="${i}">${m.away ? 'Back' : 'Away'}</button>
+    <button class="ib" data-r="del" data-i="${i}" aria-label="Remove ${esc(m.name)}">Left</button></div>`).join('') || '<p class="msg">No one yet. Add someone below.</p>';
+  const inOrder = new Set(order.map(m => m.name));
+  const past = [...new Set(books.flatMap(b => [b.picker, ...(b.people || [])]))].filter(n => !inOrder.has(n)).sort();
+  $('pastLbl').hidden = !past.length;
+  $('past').innerHTML = past.map(n => `<button class="btn line sm" data-back="${esc(n)}" type="button">${av(n)} ${esc(n)} came back</button>`).join('');
+  [...$('dlgRot').querySelectorAll('button.ib,[data-back],#addForm button')].forEach(b => b.disabled = b.disabled || !live);
+  $('rMsg').textContent = live ? '' : "Can't reach the server right now.";
+}
+$('mlist').addEventListener('click', e => {
+  const t = e.target.closest('[data-r]'); if (!t) return;
+  const order = (rot.order || []).map(m => ({...m})), i = +t.dataset.i, m = order[i];
+  if (t.dataset.r === 'up' && i > 0) [order[i - 1], order[i]] = [order[i], order[i - 1]];
+  if (t.dataset.r === 'down' && i < order.length - 1) [order[i + 1], order[i]] = [order[i], order[i + 1]];
+  if (t.dataset.r === 'away') m.away = !m.away;
+  if (t.dataset.r === 'del') order.splice(i, 1);
+  saveRot({...rot, order}, t.dataset.r === 'del' ? `${m.name} left the rotation` : t.dataset.r === 'away' ? `${m.name} is ${m.away ? 'away' : 'back'}` : `Moved ${m.name}`);
+});
+$('addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('addName').value.trim(); if (!name) return;
+  if ((rot.order || []).some(m => m.name.toLowerCase() === name.toLowerCase())) { $('rMsg').textContent = `${name} is already in the rotation.`; return; }
+  const cur = reading() || latest();
+  const m = {name}; if ($('addNew').checked) m.joined = cur ? cur.n : 0;
+  saveRot({...rot, order: [...(rot.order || []), m]}, `Added ${name} to the end`);
+  $('addName').value = '';
+});
+$('past').addEventListener('click', e => {
+  const t = e.target.closest('[data-back]'); if (!t) return;
+  saveRot({...rot, order: [...(rot.order || []), {name: t.dataset.back}]}, `${t.dataset.back} is back, at the end of the order`);
+});
+
+/* ---------- server ---------- */
+async function load() {
+  const r = await fetch('/api/state', {cache: 'no-store'});
+  if (!r.ok) throw new Error(r.status);
+  const d = await r.json();
+  base = d.books || []; rot = d.rotation && d.rotation.order ? d.rotation : DEFAULT_ROT; live = true;
+  renderAll(); if ($('dlgRot').open) renderRotDialog();
+}
+function refresh() { if (document.visibilityState === 'visible' && !document.querySelector('dialog[open]')) load().catch(() => {}); }
+setInterval(refresh, 30000);
+document.addEventListener('visibilitychange', refresh);
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (t) {
+    const n = t.dataset.n ? +t.dataset.n : null, a = t.dataset.act;
+    if (a === 'open') openBook(n, t);
+    if (a === 'choose') openChoose();
+    if (a === 'edit') { $('dlgBook').close(); openChoose(n); }
+    if (a === 'finish') setStatus(n, 'read');
+    if (a === 'start') setStatus(n, 'reading');
+    if (a === 'pass') { const np = nextPicker(); saveRot({...rot, passes: [...(rot.passes || []), {name: np, at: latest().n}]}, `${np} passed; it's the next person's turn`); }
+    return;
+  }
+  const bk = e.target.closest('#list .book'); if (bk) openBook(+bk.dataset.n, bk);
+  if (e.target.closest('[data-close]')) e.target.closest('dialog').close();
+  if (e.target.tagName === 'DIALOG') e.target.close();
+});
+$('chooseTop').addEventListener('click', () => openChoose());
+$('editRot').addEventListener('click', () => { renderRotDialog(); $('dlgRot').showModal(); });
+$('tUndo').addEventListener('click', () => { $('toast').hidden = true; undoFn?.(); });
+$('q').addEventListener('input', renderShelf);
+$('who').addEventListener('change', renderShelf);
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+  kind = c.dataset.k; document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); renderShelf();
+}));
+
+load().catch(() => { $('list').textContent = "Couldn't load the book list. Try refreshing."; });
+}
+</script>
+</body>
+</html>

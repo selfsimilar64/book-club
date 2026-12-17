@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "book-club",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site", "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "book-club",
+      "database_id": "9accaa34-65a0-4304-bc2a-10ef9997262a"
+    }
+  ],
+  "routes": [{ "pattern": "bookclub.mattkelley.dev", "custom_domain": true }]
+}
